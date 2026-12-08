@@ -64,7 +64,7 @@ def libxc_functional(xc, n_spin, Nspin, dn_spin=None, tau=None, xc_params=None):
 
     if dn_spin is None:
         # Libxc expects a 1d array, so reshape n_spin (same as n_spin.ravel(order="F"))
-        out = func.compute({"rho": xp.to_np(n_spin.T.ravel())})
+        out = func.compute({"rho": n_spin.T.ravel()})
     else:
         # The gradients have to be reshaped as well but also squared
         if Nspin == 1:
@@ -79,15 +79,13 @@ def libxc_functional(xc, n_spin, Nspin, dn_spin=None, tau=None, xc_params=None):
                 )
             )
         if tau is None:
-            out = func.compute(
-                {"rho": xp.to_np(n_spin.T.ravel()), "sigma": xp.to_np(dn2.T.ravel())}
-            )
+            out = func.compute({"rho": n_spin.T.ravel(), "sigma": dn2.T.ravel()})
         else:
             out = func.compute(
                 {
-                    "rho": xp.to_np(n_spin.T.ravel()),
-                    "sigma": xp.to_np(dn2.T.ravel()),
-                    "tau": xp.to_np(tau.T.ravel()),
+                    "rho": n_spin.T.ravel(),
+                    "sigma": dn2.T.ravel(),
+                    "tau": tau.T.ravel(),
                 }
             )
     # zk is a column vector, flatten it to a 1d row vector
